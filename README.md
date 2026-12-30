@@ -1,85 +1,45 @@
-# Nebula, Local-First Password Manager
+# Nebula
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-9ef01a.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-[![No Backend](https://img.shields.io/badge/backend-none-9ef01a.svg)](#about)
+**English** | [اردو](README.ur.md) | [हिन्दी](README.hi.md) | [العربية](README.ar.md) | [Español](README.es.md)
 
-**Live Demo:** https://nebuula.vercel.app/
+A password vault that runs entirely in your browser. There is no account and no server: entries are saved in your browser's `localStorage` on your own device.
 
-A clean, minimal password manager that runs entirely in your browser. No accounts, no servers, no cloud, your passwords live in your device's local storage.
+**Live demo:** https://nebuula.vercel.app/
 
-`password-manager` `react` `vite` `tailwindcss` `local-first` `offline-first`
-
----
-
-## About
-
-Nebula was built to solve a simple problem: storing passwords without trusting a third-party service. Everything is saved locally using `localStorage`, meaning your data never leaves your device. The app includes a built-in password generator, strength indicator, one-click copy, and CSV import/export, all wrapped in a lightweight React + Tailwind interface.
-
----
+> **Entries are not encrypted.** Anyone who can open your browser profile can read them. Treat Nebula as a small local tool, not as a replacement for an audited password manager.
 
 ## Features
 
-- **Save & manage passwords** - store site URL, username, and password in one place
-- **Password generator** - instantly generate a secure 16-character password
-- **Strength indicator** - real-time feedback (Weak to Very Strong) as you type
-- **Show/hide toggle** - reveal or mask individual passwords in your vault
-- **One-click copy** - copy usernames or passwords to clipboard with visual confirmation
-- **Search** - filter your vault by site or username instantly
-- **Edit & delete** - update or remove entries with a confirm-before-delete safeguard
-- **Import / Export** - import a CSV exported from Chrome, Brave, or Google Password Manager, or export your vault to the same format
-- **Persistent storage** - all data survives page refreshes via `localStorage`
+- Save a site, login and password together
+- Generate a 16 character password using the browser's secure random numbers
+- A strength meter that runs from Weak to Maximum as you type
+- Show, hide and copy individual entries
+- Search by site or login
+- Edit entries, and confirm before deleting one or wiping the vault
+- Import a CSV exported from Chrome, Brave or Google Password Manager, or export the vault in the same format (`name,url,username,password,note`)
 
----
+## Built with
 
-## Tech Stack
+React 18, Vite, Tailwind CSS 3, react-toastify and uuid.
 
-| Technology | Purpose |
-|---|---|
-| React 18 | UI framework |
-| Vite | Build tool & dev server |
-| Tailwind CSS | Styling |
-| react-toastify | Toast notifications |
-| uuid | Unique ID generation per entry |
-
----
-
-## Getting Started
+## Run it locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
+npm run dev      # development server
+npm run build    # production build
 ```
 
----
+## Good to know
 
-## Import / Export
+- The vault is stored under the `localStorage` key `nebula-v1`.
+- Clearing your browser data erases every entry. Export first if you want a backup.
+- The exported CSV contains your passwords in plain text. Delete it once you are done with it.
 
-Nebula reads and writes the same CSV format used by Chrome, Brave, and Google Password Manager (`name,url,username,password,note`), so you can:
+## Contributing and security
 
-- **Import** a password export from Chrome/Brave/Google straight into Nebula.
-- **Export** your Nebula vault to a CSV that those same tools can import.
-
-Both actions are available from the Vault records panel.
-
----
-
-## Notes
-
-- Data is stored in `localStorage` under the key `nebula-v1`
-- No backend, no authentication, this is a local-only tool
-- Clearing browser storage will erase all saved passwords
-
----
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md) before opening a pull request. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Released under the [MIT License](LICENSE).
+All rights reserved. The code is public so you can read it, but you may not copy, change, redistribute or sell it without written permission. See [LICENSE](LICENSE).
