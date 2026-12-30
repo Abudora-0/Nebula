@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
 import { v4 as uuidv4 } from 'uuid'
 import 'react-toastify/dist/ReactToastify.css'
@@ -20,7 +20,31 @@ const getStrength = (pwd) => {
 
 const generatePassword = () => {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*'
-  return Array.from({ length: 16 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+  // values above the last full multiple are thrown away so every character is equally likely
+  const limit = 2 ** 32 - (2 ** 32 % chars.length)
+  const buffer = new Uint32Array(1)
+  let password = ''
+  while (password.length < 16) {
+    crypto.getRandomValues(buffer)
+    if (buffer[0] < limit) password += chars[buffer[0] % chars.length]
+  }
+  return password
+}
+
+const EMPTY_FORM = { site: '', username: '', password: '' }
+
+const loadVault = () => {
+  const raw = localStorage.getItem('nebula-v1') || localStorage.getItem('npass-v2')
+  if (!raw) return []
+  try {
+    const entries = JSON.parse(raw)
+    if (Array.isArray(entries)) return entries
+  } catch {
+    // handled below
+  }
+  // keep the unreadable data so the next save doesn't destroy it
+  localStorage.setItem('nebula-corrupt', raw)
+  return []
 }
 
 const parseCSV = (text) => {
@@ -108,15 +132,15 @@ const UploadIcon = () => (
   </svg>
 )
 
-const FieldLabel = ({ children }) => (
-  <label className="block text-[10px] uppercase tracking-[0.25em] text-[#5a7050] mb-1.5">
+const FieldLabel = ({ htmlFor, children }) => (
+  <label htmlFor={htmlFor} className="block text-[10px] uppercase tracking-[0.25em] text-[#5a7050] mb-1.5">
     {children}
   </label>
 )
 
 const Manager = () => {
-  const [form, setForm] = useState({ site: '', username: '', password: '' })
-  const [passwordArray, setPasswordArray] = useState([])
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [passwordArray, setPasswordArray] = useState(loadVault)
   const [showPwd, setShowPwd] = useState(false)
   const [visiblePasswords, setVisiblePasswords] = useState(new Set())
   const [pendingDelete, setPendingDelete] = useState(null)
@@ -125,11 +149,6 @@ const Manager = () => {
   const [search, setSearch] = useState('')
   const [editId, setEditId] = useState(null)
   const fileInputRef = useRef(null)
-
-  useEffect(() => {
-    const stored = localStorage.getItem('nebula-v1') || localStorage.getItem('npass-v2')
-    if (stored) setPasswordArray(JSON.parse(stored))
-  }, [])
 
   const persist = (arr) => {
     setPasswordArray(arr)
@@ -143,21 +162,26 @@ const Manager = () => {
     setShowPwd(true)
   }
 
-  const savePassword = () => {
+  const resetForm = () => {
+    setEditId(null)
+    setForm(EMPTY_FORM)
+    setShowPwd(false)
+  }
+
+  const savePassword = (e) => {
+    e.preventDefault()
     if (form.site.length < 3 || form.username.length < 2 || form.password.length < 4) {
-      toast.error('ERROR // all fields required')
+      toast.error('ERROR // site 3+, login 2+, passphrase 4+ characters')
       return
     }
     if (editId) {
       persist(passwordArray.map(p => p.id === editId ? { ...form, id: editId } : p))
-      setEditId(null)
       toast.success('ENTRY UPDATED // vault synced')
     } else {
       persist([...passwordArray, { ...form, id: uuidv4() }])
       toast.success('ENTRY SECURED // vault synced')
     }
-    setForm({ site: '', username: '', password: '' })
-    setShowPwd(false)
+    resetForm()
   }
 
   const editPassword = (id) => {
@@ -170,12 +194,14 @@ const Manager = () => {
 
   const doDelete = () => {
     persist(passwordArray.filter(p => p.id !== pendingDelete))
+    if (pendingDelete === editId) resetForm()
     setPendingDelete(null)
     toast.success('ENTRY PURGED // vault synced')
   }
 
   const clearAll = () => {
     persist([])
+    resetForm()
     setPendingClearAll(false)
     toast.success('VAULT WIPED // all records purged')
   }
@@ -188,8 +214,13 @@ const Manager = () => {
     })
   }
 
-  const copyText = (text, id, field) => {
-    navigator.clipboard.writeText(text)
+  const copyText = async (text, id, field) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      toast.error('COPY FAILED // clipboard blocked')
+      return
+    }
     setCopiedId({ id, field })
     setTimeout(() => setCopiedId(null), 1500)
   }
@@ -278,7 +309,7 @@ const Manager = () => {
         {/* Header */}
         <div className="mb-10">
           <div className="text-[10px] uppercase tracking-[0.3em] text-[#5a7050] mb-3">
-            /// local-first · zero backend · your machine only
+            {'/// '}local-first · zero backend · your machine only
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#d6e8cf]">
             SECURE VAULT<span className="cursor-blink text-[#9ef01a]">▌</span>
@@ -302,10 +333,11 @@ const Manager = () => {
             )}
           </div>
 
-          <div className="flex flex-col gap-5">
+          <form onSubmit={savePassword} className="flex flex-col gap-5">
             <div>
-              <FieldLabel>Site / Service</FieldLabel>
+              <FieldLabel htmlFor="site">Site / Service</FieldLabel>
               <input
+                id="site"
                 value={form.site}
                 onChange={handleChange}
                 name="site"
@@ -314,8 +346,9 @@ const Manager = () => {
               />
             </div>
             <div>
-              <FieldLabel>Login / Identity</FieldLabel>
+              <FieldLabel htmlFor="username">Login / Identity</FieldLabel>
               <input
+                id="username"
                 value={form.username}
                 onChange={handleChange}
                 name="username"
@@ -325,10 +358,12 @@ const Manager = () => {
             </div>
 
             <div>
-              <FieldLabel>Passphrase</FieldLabel>
+              <FieldLabel htmlFor="password">Passphrase</FieldLabel>
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <input
+                    id="password"
+                    autoComplete="off"
                     value={form.password}
                     onChange={handleChange}
                     name="password"
@@ -339,12 +374,13 @@ const Manager = () => {
                   <button
                     type="button"
                     onClick={() => setShowPwd(v => !v)}
+                    aria-label={showPwd ? 'Hide passphrase' : 'Show passphrase'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#47593f] hover:text-[#9ef01a] transition-colors"
                   >
                     {showPwd ? <EyeOffIcon /> : <EyeIcon />}
                   </button>
                 </div>
-                <button onClick={handleGenerate} className="btn-ghost flex items-center justify-center gap-2">
+                <button type="button" onClick={handleGenerate} className="btn-ghost flex items-center justify-center gap-2">
                   <ShuffleIcon /> Generate
                 </button>
               </div>
@@ -371,19 +407,20 @@ const Manager = () => {
             </div>
 
             <div className="flex gap-3 pt-1">
-              <button onClick={savePassword} className="btn-primary">
+              <button type="submit" className="btn-primary">
                 {isEditing ? '↑ Update entry' : '+ Secure entry'}
               </button>
               {isEditing && (
                 <button
-                  onClick={() => { setEditId(null); setForm({ site: '', username: '', password: '' }) }}
+                  type="button"
+                  onClick={resetForm}
                   className="btn-ghost"
                 >
                   Abort
                 </button>
               )}
             </div>
-          </div>
+          </form>
         </div>
 
         {/* Vault records */}
@@ -480,7 +517,7 @@ const Manager = () => {
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <span className="text-[10px] text-[#3a4a35] w-8 shrink-0">{String(idx + 1).padStart(3, '0')}</span>
                   <a
-                    href={item.site.startsWith('http') ? item.site : `https://${item.site}`}
+                    href={/^https?:\/\//i.test(item.site) ? item.site : `https://${item.site}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[#9ef01a] hover:underline underline-offset-4 text-sm truncate"
@@ -508,6 +545,7 @@ const Manager = () => {
                   </span>
                   <button
                     onClick={() => toggleVisible(item.id)}
+                    aria-label={isVisible ? 'Hide passphrase' : 'Show passphrase'}
                     className="text-[#3a4a35] hover:text-[#9ef01a] transition-colors shrink-0"
                   >
                     {isVisible ? <EyeOffIcon /> : <EyeIcon />}
@@ -564,7 +602,7 @@ const Manager = () => {
 
           {passwordArray.length > 0 && filtered.length === 0 && (
             <div className="py-12 text-center text-[#47593f] text-xs uppercase tracking-[0.25em]">
-              no match for "{search}"
+              no match for &quot;{search}&quot;
             </div>
           )}
         </div>

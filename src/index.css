@@ -2,6 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* corner-bracket panels */
+  .vault-panel {
+    position: relative;
+    background: var(--vault-panel);
+    border: 1px solid var(--vault-line);
+  }
+  .vault-panel::before,
+  .vault-panel::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  .vault-panel::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid var(--vault-green);
+    border-left: 2px solid var(--vault-green);
+  }
+  .vault-panel::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid var(--vault-green);
+    border-right: 2px solid var(--vault-green);
+  }
+  .vault-input {
+    width: 100%;
+    background: var(--vault-bg);
+    border: 1px solid var(--vault-line);
+    color: #d6e8cf;
+    font-size: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .vault-input::placeholder { color: #47593f; }
+  .vault-input:focus {
+    outline: none;
+    border-color: var(--vault-green);
+    box-shadow: 0 0 0 1px rgba(158, 240, 26, 0.35), 0 0 18px rgba(158, 240, 26, 0.07);
+  }
+  .btn-primary {
+    background: var(--vault-green);
+    color: var(--vault-bg);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    padding: 0.7rem 1.5rem;
+    border: 1px solid var(--vault-green);
+    transition: all 0.15s ease;
+  }
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--vault-green);
+    box-shadow: 0 0 20px rgba(158, 240, 26, 0.18);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--vault-dim);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    border: 1px solid var(--vault-line);
+    transition: all 0.15s ease;
+  }
+  .btn-ghost:hover {
+    color: var(--vault-green);
+    border-color: var(--vault-green);
+  }
+}
+
 :root {
   --vault-bg: #0b0f0c;
   --vault-panel: #10160f;
@@ -52,80 +125,6 @@ body {
   50% { opacity: 0.35; }
 }
 .status-dot { animation: statusPulse 2s ease-in-out infinite; }
-
-/* corner-bracket panels */
-.vault-panel {
-  position: relative;
-  background: var(--vault-panel);
-  border: 1px solid var(--vault-line);
-}
-.vault-panel::before,
-.vault-panel::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-}
-.vault-panel::before {
-  top: -1px; left: -1px;
-  border-top: 2px solid var(--vault-green);
-  border-left: 2px solid var(--vault-green);
-}
-.vault-panel::after {
-  bottom: -1px; right: -1px;
-  border-bottom: 2px solid var(--vault-green);
-  border-right: 2px solid var(--vault-green);
-}
-
-.vault-input {
-  width: 100%;
-  background: var(--vault-bg);
-  border: 1px solid var(--vault-line);
-  color: #d6e8cf;
-  font-size: 0.85rem;
-  padding: 0.65rem 0.9rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.vault-input::placeholder { color: #47593f; }
-.vault-input:focus {
-  outline: none;
-  border-color: var(--vault-green);
-  box-shadow: 0 0 0 1px rgba(158, 240, 26, 0.35), 0 0 18px rgba(158, 240, 26, 0.07);
-}
-
-.btn-primary {
-  background: var(--vault-green);
-  color: var(--vault-bg);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  padding: 0.7rem 1.5rem;
-  border: 1px solid var(--vault-green);
-  transition: all 0.15s ease;
-}
-.btn-primary:hover {
-  background: transparent;
-  color: var(--vault-green);
-  box-shadow: 0 0 20px rgba(158, 240, 26, 0.18);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--vault-dim);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  padding: 0.7rem 1.25rem;
-  border: 1px solid var(--vault-line);
-  transition: all 0.15s ease;
-}
-.btn-ghost:hover {
-  color: var(--vault-green);
-  border-color: var(--vault-green);
-}
 
 /* dark toasts to match the vault */
 .Toastify__toast {
